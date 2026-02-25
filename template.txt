@@ -1,0 +1,478 @@
+REPLACE THIS LINE WITH THE MAIN TITLE OF THE
+PROJECT SUBMITTED TO ENGINEERING GATHERING
+PROJECT COMMITTEE
+Team member 1
+Team member 1
+Team member 1
+Team member 1
+Team member 1
+Project Supervisor
+Department, University, Address, City, Country
+
+ABSTRACT: These instructions give you guidelines for preparing projects reports for the
+Engineering Gathering. Use this document as a template if you are using Microsoft Word 6.0 or
+later. Otherwise, use this document as an instruction set. Paper titles should be written in uppercase
+and lowercase letters, not all uppercase. Do not write “(Invited)” in the title. Full names of the
+project team are preferred in the author field. The abstract must be a concise yet comprehensive
+reflection of what is in your article. In particular, the abstract must be self-contained, without
+abbreviations, footnotes, or references. It should be a microcosm of the full article. The abstract
+must be limited to 250 words. Be sure that you adhere to these limits; otherwise, you will need to
+edit your abstract accordingly. The abstract must be written as one paragraph and should not
+contain displayed mathematical equations or tabular material. The abstract should include three
+or four different keywords or phrases, as this will help readers to find it. It is important to avoid
+over-repetition of such phrases as this can result in a page being rejected by search engines. Ensure
+that your abstract reads well and is grammatically correct.
+The template is aligned with The Journal of Engineering Research (TJER) requirements.
+Keywords: Enter keywords or phrases in alphabetical order, separated by semicolons.
+
+The 16th Engineering Gathering – Sultan Qaboos University - 2026
+
+NOMENCLATURE
+A separate nomenclature section should list in detail
+the symbols used in the manuscript, their definitions,
+and their units in SI system. The nomenclature list
+should be in alphabetical order with Greek symbols
+following the alphabetical listing. Subscripts and
+superscripts should follow Greek symbols and should
+be identified with a heading.
+
+1. INTRODUCTION
+This document is a template for Microsoft Word
+versions 6.0 or later. If you are reading a paper or PDF
+version of this document, please download the
+electronic file, TJER_Template.docx, from the TJER
+website
+at
+https://journals.squ.edu.om/
+index.php/tjer/about/submissions#author Guidelines
+so you can use it to prepare your manuscript. If your
+paper is intended for a conference, please contact your
+conference editor concerning acceptable word
+processor formats for your particular conference.
+
+2. Literature Review
+A literature review is a comprehensive overview of
+existing research, theories, and studies related to a
+specific topic or research question. Its purpose is to:
+1.
+2.
+3.
+4.
+
+Summarize and analyze previous work on
+the topic.
+Identify gaps or inconsistencies in the
+existing literature.
+Establish a theoretical foundation for the
+current research or project.
+Show the significance of the research
+question in relation to previous studies.
+
+By synthesizing relevant sources, a literature review
+demonstrates how the current project builds on or
+differs from past work and why it is necessary. It
+typically includes peer-reviewed articles, books, and
+other scholarly works.
+
+3.
+
+GUIDELINES FOR
+MANUSCRIPT
+PREPARATION
+
+When you open TJER_Template.docx, select “Page
+Layout” from the “View” menu in the menu bar (View
+| Page Layout), (these instructions assume MS 6.0.
+Some versions may have alternate ways to access the
+same functionalities noted here). Then, type over
+sections of TJER_Template.docx or cut and paste
+from another document and use markup styles. The
+pull-down style menu is at the left of the Formatting
+Toolbar at the top of your Word window (for example,
+the style at this point in the document is “Text”).
+
+Highlight a section that you want to designate with a
+certain style, and then select the appropriate name on
+the style menu. The style will adjust your fonts and line
+spacing. Do not change the font sizes or line spacing to
+squeeze more text into a limited number of pages. Use
+italics for emphasis; do not underline.
+
+4. MANUSCRIPT PREPARATION
+Length of Manuscript
+Papers submitted for publication in TJER could be up
+to ten printed pages. It is advisable that authors use
+the manuscript perpetration guideline in order to
+reduce the amount of time spent on typesetting the
+manuscript. The font sizes and the manuscript
+specifications are outlined as follows.
+
+Typing and Font Specification
+Manuscripts should be typed single-spaced on one
+side of a sheet only, with margins of about 2.5 cm on
+each side of each page. The font should be Times
+New Roman for all the components of the manuscript.
+Font size should be as follows: manuscript title: 16pt,
+authors names: 11pt, affiliations:10pt, body text 10pt,
+section title: 12pt, bold, subsection title: 11pt, bold,
+italic.
+
+Elements of the Manuscript
+Full-length papers generally consist of the title,
+author(s) affiliation(s),
+abstract, keywords,
+nomenclature if applicable, introduction, body,
+conclusion, references, list of figures and table
+captions, and original figures and tables for
+reproduction. A paper may also include appendices
+and acknowledgments.
+
+Author Names and Affiliation(s)
+Author names on technical papers should include the
+name of each author followed by his/her company
+affiliation. If two or more authors have the same
+company affiliation, it should not be repeated after
+each name. Do not use titles such as Mr., Mrs., Ms.,
+Miss, Prof. or Dr.
+
+Keywords
+Leave two blank lines after the abstract and type 6-10
+keywords and phrases (separated by semicolons) that
+can be used to index the paper, listing the keywords
+in order of importance for indexing. Do not repeat
+words or strings of words from the title. Capitalize the
+first letter of each word.
+
+Mathematical Notations and Equations
+To avoid errors in editing and typesetting,
+authors should clearly identify subscripts,
+superscripts, Greek letters, and other symbols.
+Equations should be numbered using Arabic
+numerals placed in parentheses. Break equations to fit
+within the page. Avoid ambiguities in equations and
+
+fractions in the text through the careful use of
+parentheses, brackets, solids (slants), etc.
+Note that in-text, fractions are usually “broken down”
+to fit in one line and confusion can result if terms are
+not properly labeled. The conventional order of
+brackets is {[0]}.
+
+Units and Abbreviations
+The International System of Units (SI units) is
+required. Unit symbols should be used with measured
+quantities, i.e. 1 mm, but not when unit names are used
+in the text without quantities, i.e. “a few millimeters.”
+Acronyms and abbreviations should be defined the first
+time they are used in the text.
+
+Word displays a number of column options.
+Choose the option that indicates how many columns
+you desire.
+Table 2 below is a copy of Table 1 but reformatted
+with one column layout using the steps listed above.
+Please include a brief summary of the main points of
+the paper, do not replicate the abstract as the
+conclusion, and consider elaborating on the
+translational importance of the work or suggest
+applications and extensions.
+
+Figures
+
+Change in temperature above the melting point in oC.
+c
+Density in kg/m3
+Viscosity in cP. d Surface tension
+in dyn/cm
+
+All figures must be cited in the body of the paper.
+Figures should be numbered in Arabic numerals in the
+order in which they are cited. Related figures or figure
+sections may be labeled with a shared numeral and
+consecutive lowercase letters (eg. Figs. 1a through
+1d). Figures should be the smallest size possible
+without loss of clarity, preferably designed to occupy
+a single column (8.2 cm of width) of a printed journal
+page. Once the paper is accepted for publication, a
+separate file for each figure in .tif or .tiff format is
+to be submitted to the technical editor for final
+printing. The proper resolution of your figures will
+depend on the type of figure it is as defined in the
+“Types of Figures” section. Author photographs,
+color, and grayscale figures should be at least 300dpi.
+Line art, including tables, should be a minimum of
+600dpi. In order to preserve the figures’ integrity
+across multiple computer platforms, we accept files
+in the following formats: .EPS/.PDF/.PS. All fonts
+must be embedded or text pconverted to outlines in
+order to achieve the best-quality results.
+To insert images in Word, position the cursor at the
+insertion point and either use Insert | Picture | From File
+or copy the image to the Windows clipboard and then
+Edit | Paste Special | Picture (with “float over text”
+unchecked). Figures can be sized between column and
+page widths if the author chooses, however it is
+recommended that figures are not sized less than
+column width unless when necessary. A sample figure
+is given in Figure 1 :
+
+If the table or figure is wider than one column, you can
+switch to one column and insert it. The procedure is as
+follows:
+Place the insertion point at the beginning of the text that
+will appear in the columns.
+Display the Page Layout tab of the ribbon and Click on
+the Breaks tool. Word displays a list of break
+types.
+Click on Continuous. Word inserts a continuous section
+break in your document.
+Place the insertion point at the end of the text that will
+appear in the columns.
+Repeat steps 2 through 4 to insert another continuous
+section break.
+Place the insertion point anywhere within the text that
+will appear in the columns.
+Click the Columns tool in the Page Setup group.
+
+Figure. 1. Figure caption is here. Note that “Fig.” is
+
+Tables
+All tables must be cited in the body of the paper. Tables
+should be numbered in Arabic numerals in the order
+they are cited in the paper. Tables should be the
+smallest size possible without loss of clarity. Table
+headings and column headings should be as concise as
+possible.
+Table 1. This is a sample data table.
+Temp.a
+
+Densityb
+
+Viscosityc
+
+Surface
+Tensiond
+
+2
+
+949.87
+
+-
+
+-
+
+4
+
+949.51
+
+1230
+
+53.06
+
+6
+
+949.99
+
+999
+
+53.02
+
+8
+
+949.75
+
+876
+
+54.39
+
+10
+
+949.07
+
+795
+
+55.29
+
+14
+
+948.02
+
+689
+
+55.89
+
+18
+
+946.69
+
+623
+
+56.02
+
+22
+
+945.12
+
+573
+
+56.99
+
+26
+
+943.18
+
+536
+
+57.01
+
+a
+
+b
+
+abbreviated. There is a period after the figure
+number, followed by two spaces. It is good
+practice to explain the significance of the figure
+in the caption
+
+First A. Author, Second B. Author and Third C.
+Author
+
+Table 2. This is a sample data table.
+Temperaturea
+
+2
+
+4
+
+6
+
+8
+
+10
+
+14
+
+18
+
+22
+
+Densityb
+
+949.87
+
+949.51
+
+949.99
+
+949.75
+
+949.07
+
+948.02
+
+946.69
+
+945.12
+
+Viscosityc
+
+-
+
+1230
+
+999
+
+876
+
+795
+
+689
+
+623
+
+573
+
+Surface Tension d
+
+-
+
+53.06
+
+53.02
+
+54.39
+
+55.29
+
+55.89
+
+56.02
+
+56.99
+
+5. CONCLUSION
+Please include a brief summary of the main points in
+the conclusion, and consider elaborating on the
+translational importance of the work or suggest
+applications and extensions.
+
+CONFLICT OF INTEREST
+Authors need to declare any possible conflict of
+interest in this section.
+
+FUNDING
+Funding body needs to be reported with details of the
+funded projects.
+
+ACKNOWLEDGMENT
+The preferred spelling of the word “acknowledgment”
+in American English is without an “e” after the “g.”
+Use the singular heading even if you have many
+acknowledgments. Avoid expressions such as “One of
+us (S.B.A.) would like to thank ...” Instead, write “F.
+S. Author thanks ...”. In most cases, sponsor and
+financial support acknowledgments are placed in the
+unnumbered footnote on the first page, not here.
+
+REFERENCES
+The references should be included at the end of the
+manuscript in a separate section named References
+without a number. All references must be listed
+alphabetically by the last name of the first author.
+Ensure that the reference information is complete and
+accurate, including as necessary and in the following
+order: first names and initials of all authors; year of
+publication; title of paper, report, or book chapter (in
+quotes); title of book or periodical (in italics); volume
+and issue numbers; name and location of publisher (for
+books), name and location of publisher or sponsor (for
+proceedings), or city of publication and inclusive page
+numbers. Below is a list of sample references:
+
+Article:
+Al-Harthy M, Begg S, Bratvold RB (2007),
+Copulas: A new technique to model dependence in
+
+petroleum decision-making. Journal of Petroleum
+Science and Engineering 57(1): 195-208.
+
+Book:
+Jaworski P, Durante F, Hardle WK, Rychlik T (2010),
+Copula theory and its applications.. New York:
+Springer.
+
+Conference:
+Payne D. B. and Stern J. R. (1985), “Wavelengthswitched passively coupled single-mode optical
+network,” in Proc. IOOC-ECOC, Boston, MA, USA,
+pp. 585–590.
+
+Technical Report:
+Pradier E (2011), Copula theory: an application to risk
+modeling. Technical report, Grenoble INP-Ensimag.
+
+Thesis and dissertation:
+Author J. K. (year), “Title of thesis,” M.S. thesis,
+Abbrev. Dept., Abbrev. Univ., City of Univ.,
+Abbrev. State.
+
+

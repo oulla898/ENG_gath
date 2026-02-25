@@ -1,0 +1,565 @@
+% ============================================================
+%  Engineering Gathering 2026 -- Sultan Qaboos University
+%  Smart Virtual Doctor Robot
+%  Style: TJER two-column, Times New Roman 10 pt, A4
+% ============================================================
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{url}
+
+% , - Section formatting , -
+\titleformat{\section}{\fontsize{12}{14}\bfseries\uppercase}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{11}{13}\bfseries\itshape}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+\setlength{\columnsep}{0.65cm}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+
+% ============================================================
+\begin{document}
+
+% ============================================================
+%  FULL-WIDTH HEADER + TITLE BLOCK
+% ============================================================
+\twocolumn[{%
+\begin{@twocolumnfalse}
+  \begin{center}
+    \includegraphics[width=\textwidth]{headr_image.png}\\[0.6cm]
+    {\large\bfseries The 16th Engineering Gathering -- Sultan Qaboos University, 2026}\\[0.7cm]
+
+    {\fontsize{15}{19}\bfseries\selectfont
+      SMART VIRTUAL DOCTOR ROBOT: BRIDGING HEALTHCARE GAPS\\[3pt]
+      THROUGH INTELLIGENT NAVIGATION AND AI-DRIVEN PATIENT CARE}\\[0.7cm]
+
+    {\fontsize{11}{14}\selectfont
+      Almoulla Talal Almaawali$^{*}$ \quad Abdulmunim Khamis Albusaidi}\\[0.25cm]
+    {\fontsize{10}{13}\selectfont
+      Supervised by: Dr.\ Ahmed Chehib Ammari}\\[0.2cm]
+    {\fontsize{10}{13}\selectfont
+      Department of Electrical and Computer Engineering,
+      Sultan Qaboos University, Muscat, Oman}\\[0.2cm]
+    {\fontsize{9}{12}\selectfont
+      $^{*}$Corresponding author: \url{135591@student.squ.edu.om}}\\[0.9cm]
+  \end{center}
+
+  \noindent\rule{\textwidth}{0.8pt}\\[4pt]
+  \noindent\textbf{ABSTRACT:}
+  This paper presents the design and early-stage realisation of the
+  \textit{Smart Virtual Doctor Robot}, an autonomous mobile robot (AMR) intended
+  for deployment in Omani hospital corridors and waiting areas. A structured
+  two-phase methodology is followed. Phase~1 established the full conceptual system
+  architecture, applying the Analytic Hierarchy Process (AHP) to systematically
+  select among competing hardware platforms, navigation approaches, and AI backends.
+  The hybrid platform strategy was chosen, pairing a commercial \textbf{iMRP500}
+  robot chassis with a fully custom-designed ergonomic body shell and Google
+  Gemini~3~Flash as the conversational AI engine. Phase~2 focuses on hardware
+  realisation: the chassis was procured and commissioned under ROS~2, while the
+  body shell was designed through a three-step iterative process combining
+  AI-generated concept renders, AI-driven 3D model generation (Hunyuan3D), and
+  parametric engineering refinement in Autodesk Fusion~360, culminating in
+  fabrication-ready engineering drawings. The integrated system targets three
+  clinical functions: autonomous ward navigation, AI-driven patient guidance, and
+  item delivery. This work is funded by the SQU Undergraduate Student Research Fund
+  Programme (UF/--/ENG/ECE/25/326).\\[4pt]
+
+  \noindent\textbf{Keywords:} Autonomous Mobile Robots; Healthcare Robotics;
+  iMRP500; LiDAR SLAM; Large Language Models; ROS~2; Human-Robot Interaction.\\[4pt]
+  \noindent\rule{\textwidth}{0.8pt}\\[0.8cm]
+\end{@twocolumnfalse}
+}]
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Hospitals worldwide face compounding pressures: ageing populations, chronic nursing
+shortages, and heightened infection-control demands exposed by recent global health
+crises [1,2]. Autonomous Mobile Robots (AMRs) have demonstrated measurable impact in
+addressing these challenges, from reducing cross-contamination through contactless
+delivery [3] to providing consistent, fatigue-free patient engagement [4]. Yet the
+majority of commercially available clinical AMRs serve only a single function
+(delivery \emph{or} disinfection \emph{or} telepresence). The covid-19 pandemic highlighted the significant need for more flexible and adaptable healthcare systems. [5,6].
+
+The \textit{Smart Virtual Doctor Robot} addresses this gap by combining autonomous
+LiDAR-based navigation, an on-board Large Language Model (LLM) for natural-language
+interaction, and a purpose-designed ergonomic body shell, all integrated onto a
+second-hand commercial chassis obtained at a fraction of the new-unit cost. Development
+follows two phases:
+
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Phase~1 (Conceptual Design):} System decomposition, AHP-driven
+        selection of platform, navigation, computing, and AI components.
+  \item \textbf{Phase~2 (Realisation):} Chassis procurement and ROS~2
+        commissioning, plus iterative body-shell design through AI rendering,
+        AI-generated 3D modelling, and Fusion~360 engineering refinement.
+\end{itemize}
+
+This paper documents both phases and reports the current integration status, with a
+clear path to deployment.
+
+% ============================================================
+\section{Related Work}
+% ============================================================
+
+Commercial hospital AMRs have matured rapidly. Pudu Robotics' PuduBot~2 (\$12k)
+delivers payloads across multi-floor environments using LiDAR SLAM [7].
+Keenon's M2 Medical Robot (\$48k) combines UV-C disinfection with autonomous
+navigation [8]. Peanut Medical (\$13k) adds patient guidance alongside
+delivery [9]. The PUDU~CC1 (\$17k) focuses on floor maintenance [10]. Despite this
+diversity of function, \emph{no} affordable unified platform integrates conversational
+AI-driven patient interaction, autonomous navigation, and delivery within a single
+system.
+
+On the navigation side, LiDAR-based SLAM consistently outperforms visual and hybrid
+alternatives in cluttered indoor environments, achieving sub-10\,cm positioning
+accuracy at low computational cost [11,12]. Recent sensor-fusion work combining
+LiDAR, IMU, and wheel odometry further narrows position drift below 5\,cm over
+extended runs [13].
+
+For the conversational AI layer, large language models have undergone dramatic cost
+reduction. Google Gemini~3~Flash (\$3.00/M tokens), Meta Llama~4 (open-source),
+and DeepSeek~V3 (\$0.14/M tokens) now make natural-language human-robot interaction
+viable for any budget [14,15,16]. Gemini's multimodal
+capability, accepting text, audio, and vision inputs simultaneously, is particularly
+suited to future clinical scenarios where patient images accompany queries [17].
+
+% ============================================================
+\section{Phase 1: Conceptual System Design}
+% ============================================================
+
+\subsection{System Overview}
+
+The robot is modelled first as a black-box (Level~0) system, capturing structured
+inputs and producing functional outputs, before being expanded one level further.
+Fig.~\ref{fig:level0} shows the Level~0 view: five input channels (voice commands,
+touch interaction, remote dashboard requests, environmental sensor data, and mains
+power) map to five outputs (locomotion, voice responses, tablet display feedback,
+remote telemetry, and physical item delivery).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{system_level0.png}
+  \caption{System Level~0 functional view showing primary inputs, outputs, and
+           core functions of the Smart Healthcare Robot.}
+  \label{fig:level0}
+\end{figure}
+
+From this black-box view, the Level-1 decomposition (Fig.~\ref{fig:subsystem})
+identifies six interacting subsystems: \textit{Perception}, \textit{Navigation},
+\textit{Mobility}, \textit{Intelligence}, \textit{Interface \& Communication},
+and \textit{Power Management}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{subsystem_decomp.png}
+  \caption{Level-1 subsystem decomposition showing data-flow between the six
+           primary subsystems.}
+  \label{fig:subsystem}
+\end{figure}
+
+\subsection{AHP-Based Component Selection}
+
+The Analytic Hierarchy Process [18] was applied across five independent selection
+decisions. Four evaluation criteria were weighted by pairwise comparison:
+\textbf{Cost} (15\%), \textbf{Development Speed} (30\%),
+\textbf{Customisability} (8\%), and \textbf{Reliability} (47\%),
+yielding Consistency Ratio CR\,=\,0.04\,$<$\,0.10 (acceptable threshold).
+
+Table~\ref{tab:ahp_platform} presents the platform scoring. The
+\textbf{Hybrid} strategy, a proven commercial chassis base with a custom upper body
+and AI layer, achieves the best balance: the commercial base provides sensor
+integration, motor control, and reliability out-of-the-box, while the custom
+upper body provides the clinical form factor and the AI layer provides the
+conversational capability.
+
+\begin{table}[H]
+\centering\small
+\caption{Robot platform AHP scoring.}
+\label{tab:ahp_platform}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+\textbf{Criterion (wt.)} & \textbf{Comm.} & \textbf{Custom} & \textbf{Hybrid} \\
+\midrule
+Cost (15\%)           & 3 & 9 & 6 \\
+Dev.\ Speed (30\%)    & 9 & 3 & 7 \\
+Customis. (8\%)       & 3 & 9 & 6 \\
+Reliability (47\%)    & 9 & 5 & 7 \\
+\midrule
+\textbf{AHP Score}    & 7.62 & 5.32 & \textbf{6.76} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The same process was repeated for computing, navigation, and AI components.
+Table~\ref{tab:ahp_all} consolidates all five decisions.
+
+\begin{table}[H]
+\centering\small
+\caption{Full AHP selection results across all system components.}
+\label{tab:ahp_all}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c@{}}
+\toprule
+\textbf{Component} & \textbf{Selected Option} & \textbf{Score} \\
+\midrule
+Mobile Platform     & iMRP500 (Hybrid)         & 6.76 \\
+Main Computer       & X86 board (4\,GB)   & 7.65 \\
+Navigation Stack    & LiDAR SLAM + Nav2        & 7.95 \\
+Localisation        & LiDAR + Odometry + IMU   & 8.20 \\
+AI / LLM            & Google Gemini~3~Flash    & 8.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For navigation, LiDAR-based SLAM scored 7.95 against Visual SLAM (6.65) and Hybrid
+SLAM (7.35), favoured for indoor accuracy, mature ROS~2 library support
+(SLAM~Toolbox, Nav2), and low GPU overhead. Google Gemini~3~Flash achieved the
+highest overall score of 8.44, reflecting real-time latency, multimodal capability,
+million-token context window, and the team's accumulated experience with
+the Gemini API.
+
+% ============================================================
+\section{Phase 2: Hardware Realisation}
+% ============================================================
+
+\subsection{iMRP500 Chassis Procurement}
+
+Eight commercial chassis options were evaluated against the AHP criteria before
+the \textbf{iMRP500} (NeoChassis) was selected. Competing platforms, including
+TurtleBot~4 [19], Husarion ROSbot~2R [20], and AgileX LIMO~Pro [21], were either
+too small, too expensive, or lacked the integrated sensor suite required.
+The iMRP500 offers an onboard TOF LiDAR (20\,m), RGBD depth camera (0.6--8\,m),
+6-axis IMU, and an X86 industrial PC as a single integrated unit.
+A second-hand unit was procured for \$1{,}400 (new price: \$2{,}000).
+Full specifications are given in Table~\ref{tab:spec}.
+
+\begin{table}[H]
+\centering\small
+\caption{iMRP500 chassis technical specifications.}
+\label{tab:spec}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.8cm}
+                    >{\raggedright\arraybackslash}p{4.0cm} @{}}
+\toprule
+\textbf{Parameter}      & \textbf{Value} \\
+\midrule
+Chassis size            & D500\,mm $\times$ 310\,mm (H) \\
+Robot weight            & 35\,kg (+ opt.\ 10\,kg ballast) \\
+Maximum payload         & 50\,kg \\
+Drive configuration     & 2 servo hub motors, 4 universal + 1 directional wheel \\
+LiDAR                   & TOF, range 20\,m \\
+Depth camera            & RGBD, 0.6--8\,m \\
+IMU                     & 6-axis attitude sensor \\
+Battery                 & 24\,V / 20\,Ah Li-ion \\
+Run-time (no load)      & 12\,h \\
+Charging time           & 4\,h (auto-dock) \\
+Max nav.\ speed         & 0.8\,m/s \\
+Max linear speed        & 1.5\,m/s \\
+Positioning accuracy    & $\pm$5\,cm \\
+Map coverage area       & 10{,}000\,m$^{2}$ \\
+Onboard compute         & X86 industrial PC \\
+Interfaces              & RJ45, USB, mounting holes \\
+Safety                  & E-stop, over-current, short-circuit \\
+Operating temperature   & 5--40\,$^{\circ}$C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ROS~2 Commissioning}
+
+Upon receipt, the team connected to the chassis X86 onboard PC via Ethernet and
+validated the built-in ROS~2 sensor pipeline. LiDAR scan topics, RGBD
+point-cloud streams, IMU attitude data, and wheel-encoder odometry were verified
+against Nav2 message types. The emergency-stop relay was bench-tested per
+ISO~13850 [22]. An android tablet was connected to host the Gemini
+AI node, bridging speech-to-text (STT), the Gemini Flash API, and text-to-speech
+(TTS) via a custom ROS~2 action server communicating with the chassis PC over
+the internal RJ45 link.
+
+% ============================================================
+\section{Body Shell Design}
+% ============================================================
+
+\subsection{Design Philosophy and Requirements}
+
+Eleven functional requirements were distilled for the body shell:
+ergonomic display angle for both seated and standing patients;
+a display-expansion path using acrylic-framed mounting;
+internal and external storage compartments;
+footprint constrained within the 500\,mm chassis diameter (LiDAR margin compliance);
+total added weight below 12\,kg (chassis payload headroom);
+total robot height below 1{,}100\,mm (stability specification);
+safe, hospital-grade materials (no sharp edges);
+neat cable routing; local manufacturability (Oman);
+budget within 300\,OMR; and an approachable, warm aesthetic that reduces
+patient anxiety [4, 23].
+
+Material manufacturing routes were evaluated: 3D printing was ruled out as
+cost-prohibitive for large curved geometry; aluminium extrusion and sheet metal
+were shortlisted for structural elements; wood panelling (oak veneer) was selected
+for warm surface finishing.
+\subsection{Three-Step Design Workflow}
+
+The body shell was developed through three sequential stages that progressively
+increased geometric and engineering fidelity.
+
+\textbf{Step~1 ,  AI Concept Rendering.}
+Using Gemini's image-generation capability, over hundreds of distinct aesthetic directions
+were explored rapidly. Renders were evaluated by the team and supervisor against the
+requirements. The converged concept features: a tall tapered silhouette;
+a central oak-veneer accent panel; a tilted display at the
+apex for ergonomic viewing; and a mid-section storage drawer. Fig.~\ref{fig:render_front}
+shows the selected final render, capturing the robot in a realistic hospital lobby
+environment.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{render_front.jpeg}
+  \caption{Final AI-generated concept render (Gemini) of the Smart Healthcare Robot:
+           oak-veneer accent panel, recessed display at
+           ergonomic tilt, and iMRP500 chassis base, set in a hospital lobby.}
+  \label{fig:render_front}
+\end{figure}
+
+\textbf{Step~2 ,  AI-Generated 3D Model (Hunyuan3D).}
+The selected 2D render was fed into Hunyuan3D~v3.1 (tencent-hunyuan/hunyuan-3d),
+a state-of-the-art image-to-3D pipeline, to generate an initial 3D mesh
+at 50{,}000 faces. The output captured the organic curvature of the concept well
+but required engineering correction: the proportions were normalised to match
+iMRP500 mounting dimensions, the storage compartment geometry was made structurally
+sound, and all overhangs beyond the 500\,mm base footprint were removed.
+Fig.~\ref{fig:render_storage} shows the same design from the rear, revealing the
+open storage compartment, a key functional feature for medication and document
+delivery.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{render_storage_view.jpeg}
+  \caption{Rear-view AI concept render showing the open storage compartment with
+           a wood-veneer interior, designed for item delivery in clinical settings.}
+  \label{fig:render_storage}
+\end{figure}
+
+\textbf{Step~3 ,  Fusion~360 Engineering Refinement.}
+The corrected mesh was reconstructed in Autodesk Fusion~360 as a parametric solid,
+enabling precise dimensional control and tolerance specification for fabrication.
+The Fusion model (Fig.~\ref{fig:model3d}) yields the following key dimensions:
+
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item Overall robot height: 900.27\,mm
+  \item Body width at base: 500.00\,mm (interfacing with 500\,mm chassis)
+  \item Body width at waist: 400.00\,mm (narrowest cross-section)
+  \item Storage compartment depth: 210.23\,mm
+  \item Display tilt: 40$^{\circ}$ from horizontal.
+  \item Display panel recess: 360\,mm $\times$ 260\,mm outer acrylic,
+        active area 320\,mm $\times$ 210\,mm, 5\,mm recessed step
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{model_3d.png}
+  \caption{Fusion~360 front-view render of the parametric body-shell model:
+           tapered geometry, display recess, and chassis interface ring, 
+           after engineering corrections.}
+  \label{fig:model3d}
+\end{figure}
+
+The display recess dimensioning (Fig.~\ref{fig:displaydims}) was a critical
+sub-design: the 5\,mm provides
+a flush-mount path for future display size upgrades using interchangeable acrylic
+frames.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{display_dims.png}
+  \caption{Top-view engineering detail of the display recess: 360\,mm $\times$
+           260\,mm outer acrylic panel, 320\,mm $\times$ 210\,mm active display
+           area, and 5\,mm recessed .}
+  \label{fig:displaydims}
+\end{figure}
+
+The multi-view engineering drawing (Fig.~\ref{fig:engndwg}), produced in Fusion~360
+and issued on 23~February~2026, documents all fabrication-critical dimensions and
+tolerances for handoff to fabricators.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{engn_drawing.png}
+  \caption{Multi-view engineering drawing (First Angle, Sheet 1/1,
+           23 Feb 2026) detailing critical dimensions of the robot assembly
+           for fabrication: 900\,mm total height, 405\,mm base width,
+           and 51.82$^{\circ}$ display tilt.}
+  \label{fig:engndwg}
+\end{figure}
+
+% ============================================================
+\section{Budget and Milestones}
+% ============================================================
+
+\begin{table}[H]
+\centering\small
+\caption{Phase~2 hardware procurement budget.}
+\label{tab:budget}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.2cm} r @{}}
+\toprule
+\textbf{Item} & \textbf{Cost (USD)} \\
+\midrule
+iMRP500 chassis (second-hand)       & 2{,}000 \\
+
+10-inch 1080p touch display         & 200 \\
+body panels + oak veneer        & 800 \\
+Acrylic display recess cover        & 40 \\
+Cables, fasteners, misc.            & 200 \\
+\midrule
+\textbf{Phase~2 Total}              & \textbf{3{,}240} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Project milestone schedule.}
+\label{tab:timeline}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.2cm} l l @{}}
+\toprule
+\textbf{Milestone} & \textbf{Target} & \textbf{Status} \\
+\midrule
+Conceptual design         & Nov 2025 & Done \\
+iMRP500 procurement       & Jan 2026 & Done \\
+ROS~2 commissioning       & Feb 2026 & Done \\
+Body-shell design         & Feb 2026 & Done \\
+Body-shell fabrication    & Mar 2026 & In progress \\
+AI + navigation integr.   & Apr 2026 & Planned \\
+System-level testing      & May 2026 & Planned \\
+ 
+Final report              & Jun 2026 & Planned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+This paper has documented the two-phase development of the Smart Virtual Doctor Robot
+at Sultan Qaboos University. Starting from a structured AHP-based conceptual design,
+the project converged on a hybrid platform strategy, the iMRP500 chassis providing
+a reliable, sensor-rich mobile base, and a fully custom body shell delivering the
+clinical form factor required for patient acceptance. The design workflow
+(AI concept renders $\to$ Hunyuan3D mesh generation $\to$ Fusion~360 engineering
+refinement) allowed rapid aesthetic exploration while maintaining dimensional
+rigour for fabrication.
+
+Phase~2 has delivered: chassis procurement and full ROS~2 commissioning;
+iterative body-shell design through AI rendering and 3D generation;
+and fabrication-ready engineering drawings. Body-shell fabrication is currently
+underway, with end-to-end software integration targeted for
+Q2--Q3 2026. The project directly targets an unmet need in Omani healthcare:
+a unified, affordable navigation-and-conversation AMR platform built and maintained
+locally within the SQU research ecosystem.
+
+% ============================================================
+\section*{Funding}
+% ============================================================
+This research is supported by the \textbf{SQU Undergraduate Student Research Fund
+Programme (UF) Call 2025--2026}, project code
+\textbf{UF/--/ENG/ECE/25/326}, awarded by the Deanship of Research, Internal
+Grants Section, Sultan Qaboos University, supervised by Dr.\ Ahmed Chehib Ammari.
+
+% ============================================================
+\section*{References}
+% ============================================================
+
+\begin{enumerate}[leftmargin=*,label={[\arabic*]},topsep=2pt,itemsep=2pt,
+                  parsep=0pt,partopsep=0pt]
+
+\item Al-Hinai, H., et al. (2024). Health system performance assessment and reforms,
+      Oman. \textit{Bull.\ World Health Organ.}, 102(6), 428--435.
+
+\item Al-Salmani, M.~A., et al. (2023). Usability of telephone-based telemedicine
+      in primary healthcare in Oman during COVID-19. \textit{BMC Health Serv.\ Res.},
+      23(1), 1--11.
+
+\item ScienceDirect (2021). Intelligent disinfection robots for environmental
+      surface disinfection in medical institutions. \textit{Intell.\ Med.}, 1(2),
+      88--93.
+
+\item Broekens, J., Heerink, M., \& Rosendal, H. (2009). Assistive social robots
+      in elderly care: A review. \textit{Gerontechnology}, 8(2), 94--103.
+
+\item Frontiers (2024). Intelligent nursing robots: A survey. \textit{Front.\ Public
+      Health}, PMC11628269.
+
+\item IMARC Group (2024). Robotic vacuum cleaner market size to hit USD 31.79 billion
+      by 2033. Market Research Report.
+
+\item Pudu Robotics (2024). PuduBot~2 product page.
+      \url{https://www.pudurobotics.com}
+
+\item Keenon Robotics (2024). M2 Medical robot product page.
+      \url{https://carestar-robotics.com/medical-disinfection-robot-m2}
+
+\item Keenon Robotics (2024). Peanut T1 Medical robot product page.
+      \url{https://www.manualslib.com/Keenon-Robotics-Peanut-T1}
+
+\item Pudu Robotics (2024). PUDU CC1 cleaning robot.
+      \url{https://www.pudurobotics.com/en/products/puduCC1}
+
+\item Chen, W., et al. (2022). A review of SLAM algorithms for indoor mobile robots.
+      \textit{Electronics}, 11(20), 3294. \url{https://doi.org/10.3390/electronics11203294}
+
+\item Tourani, A., et al. (2022). Visual SLAM: Current trends and expectations.
+      \textit{Sensors}, 22(23), 9297.
+
+\item Do Duc, M., et al. (2024). Fusion LiDAR-Inertial-Encoder data for
+      high-accuracy SLAM. arXiv:2407.11870.
+
+\item Google AI (2025). Gemini developer API pricing.
+      \url{https://ai.google.dev/pricing}
+
+\item Meta AI (2025). Llama~4: Leading intelligence.
+      \url{https://www.llama.com}
+
+\item DeepSeek AI (2025). DeepSeek-V3.1 release.
+      \url{https://www.deepseek.com}
+
+\item Google Research \& DeepMind (2024). Med-Gemma: Multimodal models specialised
+      in medicine. arXiv:2404.18416.
+
+\item MDPI (2024). Robotics applications in the hospital domain: A literature review.
+      \textit{Robotics}, 7(6), 125.
+
+\item Open Robotics (2024). TurtleBot~4.
+      \url{https://turtlebot.github.io}
+
+\item Husarion (2024). ROSbot~2R.
+      \url{https://husarion.com}
+
+\item AgileX Robotics (2024). LIMO~Pro.
+      \url{https://www.agilex.ai}
+
+\item ISO (2014). ISO~13850: Safety of machinery -- Emergency stop function.
+      International Organization for Standardization.
+
+\item Beran, T.~N., et al. (2013). Humanoid robot reduces anxiety in paediatric
+      patients. \textit{J.\ Health Psychol.}, 18(7), 931--941.
+
+\end{enumerate}
+
+\end{document}
