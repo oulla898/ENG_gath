@@ -1,0 +1,763 @@
+% ============================================================
+%  Engineering Gathering 2026 -- Sultan Qaboos University
+%  TAMRA -- Task-Agnostic Modular Robotic Apparatus
+%  Style: TJER two-column, Times New Roman 10 pt, A4
+% ============================================================
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{url}
+\usepackage{bm}
+\usepackage{multirow}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% -- Section formatting --
+\titleformat{\section}{\fontsize{12}{14}\bfseries\uppercase}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{11}{13}\bfseries\itshape}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+\setlength{\columnsep}{0.65cm}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+
+% ============================================================
+\begin{document}
+
+% ============================================================
+%  FULL-WIDTH HEADER + TITLE BLOCK
+% ============================================================
+\twocolumn[{%
+\begin{@twocolumnfalse}
+  \begin{center}
+    \includegraphics[width=\textwidth]{headr_image.png}\\[0.6cm]
+    {\large\bfseries The 16th Engineering Gathering -- Sultan Qaboos University, 2026}\\[0.7cm]
+
+    {\fontsize{15}{19}\bfseries\selectfont
+      T.A.M.R.A: EMBODIED AI AND HYBRID HARDWARE SYNTHESIS\\[3pt]
+      FOR AUTONOMOUS SERVICE ROBOTICS}\\[0.7cm]
+
+    {\fontsize{11}{14}\selectfont
+      Almoulla Talal Almaawali$^{*}$ \quad Abdulmunim Khamis Albusaidi}\\[0.25cm]
+    {\fontsize{10}{13}\selectfont
+      Supervised by: Dr.\ Ahmed Chehib Ammari}\\[0.2cm]
+    {\fontsize{10}{13}\selectfont
+      Department of Electrical and Computer Engineering,
+      Sultan Qaboos University, Muscat, Oman}\\[0.2cm]
+    {\fontsize{9}{12}\selectfont
+      $^{*}$Corresponding author: \url{135591@student.squ.edu.om}}\\[0.9cm]
+  \end{center}
+
+  \noindent\rule{\textwidth}{0.8pt}\\[4pt]
+  \noindent\textbf{ABSTRACT:}
+  This paper presents \textbf{TAMRA} (Task-Agnostic Modular Robotic Apparatus),
+  an autonomous mobile robot framework that unifies LLM-driven semantic task
+  orchestration, real-time voice interaction, and LiDAR-based autonomous
+  navigation on a single low-cost platform. The system pairs an industrial
+  mobile chassis (iMRP500, 50\,kg payload, $\pm 5$\,cm positioning) with a
+  custom ergonomic body shell and a layered software stack built on ROS\,2,
+  Nav2, and the Google Gemini\,3 large language model. A novel \textit{semantic
+  orchestrator} translates free-form voice commands into executable multi-step
+  mission plans (navigate, speak, display, photograph) streamed to a real-time
+  mission engine via server-sent events. The Analytic Hierarchy Process (AHP)
+  with Consistency Ratio $\mathrm{CR}=0.04$ guided five independent component
+  selections. Preliminary integration tests demonstrate end-to-end voice-to-motion
+  latency of $1.55 \pm 0.31$\,s ($N=20$), MQTT telemetry round-trip of
+  $159 \pm 30$\,ms ($N=30$), and successful
+  autonomous multi-waypoint delivery sequences. The complete system is realised
+  at USD\,3{,}200, a 73\% cost reduction versus the nearest comparable
+  commercial platform. TAMRA is funded by the SQU Undergraduate Research
+  Fund (UF/ENG/ECE/25/326).\\[4pt]
+
+  \noindent\textbf{Keywords:} Autonomous Mobile Robots; Embodied AI;
+  LLM Task Orchestration; LiDAR SLAM; ROS\,2; Human-Robot Interaction;
+  Sensor Fusion; Healthcare Robotics.\\[4pt]
+  \noindent\rule{\textwidth}{0.8pt}\\[0.8cm]
+\end{@twocolumnfalse}
+}]
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+This project presents an integrated framework for deploying embodied
+AI on autonomous mobile platforms. \textbf{TAMRA} (Task-Agnostic
+Modular Robotic Apparatus) is being developed with healthcare as its
+primary validation environment, where staff workload, infection control,
+and remote-access pressures are acute~[17]. The framework is
+architected to generalise across any service context: facilities
+management, hospitality, public spaces, and beyond.
+
+At its core, TAMRA is a robot that you can \textit{talk to}. A person
+speaks a request in natural language, and the robot plans and carries
+out the mission on its own: navigating corridors, delivering items,
+and reporting back. It does this by combining three technologies that
+are usually separate: (i)~autonomous navigation using laser-based
+mapping, (ii)~a large language model (LLM) that interprets voice
+commands and breaks them into steps, and (iii)~real-time voice
+conversation so the interaction feels natural rather than menu-driven.
+
+Commercial service robots such as PuduBot\,2~[1] and Keenon M2~[2]
+excel at delivery and navigation but rely on scripted prompts for
+interaction. Conversational AI, meanwhile, has advanced rapidly, yet
+its integration into affordable mobile platforms remains largely
+unexplored in practice. TAMRA bridges this gap at a cost of under
+USD\,3{,}500, a 73\% reduction compared to the nearest commercial
+alternative (Table~\ref{tab:comparison}).
+
+The project makes three contributions:
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item A \textbf{semantic task orchestrator} that translates free-form
+        voice commands into structured, multi-step mission plans executed
+        in real time by an on-board mission engine.
+  \item A \textbf{hybrid hardware platform} combining an industrial-grade
+        mobile chassis (iMRP500) with a custom-designed ergonomic body shell
+        fabricated locally in Oman.
+  \item A \textbf{layered software architecture} spanning ROS\,2 navigation,
+        cloud-based LLM inference (Google Gemini\,3 Flash), real-time
+        conversational AI (ElevenLabs), and MQTT-bridged remote telemetry.
+\end{enumerate}
+
+The remainder of this paper documents the system architecture, the
+AHP-driven design methodology, the hardware and software realisation,
+and preliminary integration results.
+
+% ============================================================
+\section{Related Work}
+% ============================================================
+
+Table~\ref{tab:comparison} benchmarks TAMRA against leading commercial
+hospital AMRs across five capability axes. While platforms such as
+PuduBot\,2 and Keenon M2 excel in navigation and delivery, LLM-based
+conversational interaction and telepresence remain absent from their
+standard configurations at the time of writing.
+
+\begin{table}[H]
+\centering\small
+\caption{Capability comparison with commercial hospital AMRs.}
+\label{tab:comparison}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+ & \rotatebox{60}{\textbf{Nav}} & \rotatebox{60}{\textbf{Delivery}}
+ & \rotatebox{60}{\textbf{Voice AI}} & \rotatebox{60}{\textbf{Telepres.}}
+ & \rotatebox{60}{\textbf{Price}} \\
+\midrule
+PuduBot\,2 [1]       & \checkmark & \checkmark & --         & --         & \$12{,}000 \\
+Keenon M2 [2]        & \checkmark & \checkmark & --         & --         & \$47{,}500 \\
+Peanut Medical [3]   & \checkmark & \checkmark & --         & \checkmark & \$12{,}700 \\
+PUDU CC1 [4]         & \checkmark & --         & --         & --         & \$16{,}800 \\
+\textbf{TAMRA}       & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{\$3{,}200} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the navigation front, LiDAR-based SLAM consistently outperforms visual
+alternatives in cluttered indoor environments, achieving sub-10\,cm accuracy
+at low computational cost~[5,6]. Sensor fusion combining LiDAR, IMU, and
+wheel odometry further reduces drift below 5\,cm over extended
+trajectories~[7].
+
+For conversational AI, the cost of LLM inference has decreased by orders of
+magnitude. Google Gemini\,3 Flash offers a 1M-token context window with multimodal
+input at low per-token cost~[8], enabling real-time human-robot dialogue
+without dedicated inference hardware. ElevenLabs' Conversational AI platform provides
+sub-second voice synthesis with WebRTC acoustic echo cancellation,
+eliminating the need for dedicated speech hardware~[9].
+
+% ============================================================
+\section{System Architecture}
+% ============================================================
+
+\subsection{Functional Decomposition}
+
+The system is modelled as a Level\,0 black-box (Fig.~\ref{fig:level0})
+mapping five input channels (voice, touch, remote dashboard, sensors, power)
+to five output channels (locomotion, voice response, display, telemetry,
+delivery). The Level\,1 decomposition (Fig.~\ref{fig:subsystem}) expands
+this into six subsystems: \textit{Perception}, \textit{Navigation},
+\textit{Mobility}, \textit{Intelligence}, \textit{Interface \&
+Communication}, and \textit{Power Management}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{system_level0.png}
+  \caption{Level\,0 functional view: inputs, outputs, and core functions.}
+  \label{fig:level0}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{subsystem_decomp.png}
+  \caption{Level\,1 subsystem decomposition and data-flow.}
+  \label{fig:subsystem}
+\end{figure}
+
+\subsection{Software Stack}
+
+Fig.~\ref{fig:swarch} illustrates the three-tier software architecture.
+The \textit{Robot Layer} runs ROS\,2 nodes for SLAM, Nav2 path planning,
+and sensor drivers on the chassis X86 PC. The \textit{Bridge Layer},
+a browser-based application connected via rosbridge WebSocket (port 9090),
+hosts the mission engine, task queue, cron scheduler, and MQTT bridge.
+The \textit{Cloud Layer} provides Gemini\,3 Flash for orchestration,
+ElevenLabs for voice, and HiveMQ for remote telemetry.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{system_block.png}
+  \caption{Three-tier software architecture: Robot (ROS\,2), Bridge
+           (mission engine + MQTT), and Cloud (LLM + voice + telemetry).}
+  \label{fig:swarch}
+\end{figure}
+
+% ============================================================
+\section{AHP-Based Component Selection}
+% ============================================================
+
+The Analytic Hierarchy Process~[10] was applied to five independent
+design decisions. Four criteria were weighted by pairwise comparison.
+Let $\mathbf{A}$ be the $n \times n$ reciprocal comparison matrix where
+entry $a_{ij}$ represents the relative importance of criterion $i$ over $j$
+on Saaty's 1--9 scale. The priority vector $\mathbf{w}$ is the normalised
+principal eigenvector:
+\begin{equation}
+  \mathbf{A}\,\mathbf{w} = \lambda_{\max}\,\mathbf{w}, \quad
+  w_i = \frac{\hat{w}_i}{\sum_{k=1}^{n}\hat{w}_k}
+  \label{eq:ahp}
+\end{equation}
+Consistency is verified via:
+\begin{equation}
+  \mathrm{CI} = \frac{\lambda_{\max} - n}{n - 1}, \quad
+  \mathrm{CR} = \frac{\mathrm{CI}}{\mathrm{RI}(n)} < 0.10
+  \label{eq:cr}
+\end{equation}
+
+For the four criteria (\textbf{Cost} 15\%, \textbf{Dev.\ Speed} 30\%,
+\textbf{Customisability} 8\%, \textbf{Reliability} 47\%), the pairwise
+matrix yields $\lambda_{\max}=4.11$ and $\mathrm{CR}=0.04$, confirming
+acceptable consistency. Table~\ref{tab:ahp_all} consolidates the five
+selection outcomes.
+
+\begin{table}[H]
+\centering\small
+\caption{AHP selection results across all system components.}
+\label{tab:ahp_all}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c@{}}
+\toprule
+\textbf{Component} & \textbf{Selected} & \textbf{Score} \\
+\midrule
+Mobile Platform     & iMRP500 (Hybrid)         & 6.76 \\
+Main Computer       & X86 Industrial PC        & 7.65 \\
+Navigation Stack    & LiDAR SLAM + Nav2        & 7.95 \\
+Localisation        & LiDAR + Odometry + IMU   & 8.20 \\
+AI / LLM            & Google Gemini\,3 Flash   & 8.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the LLM selection, Gemini\,3 Flash scored highest (8.44) across
+criteria weighted as: \textbf{Performance} 54\%, \textbf{API Familiarity}
+26\%, \textbf{Latency} 14\%, \textbf{Cost} 6\%, outperforming GPT-5.2
+(7.62) and GPT-4 Turbo (7.54). Its 1M-token context window and multimodal
+input (text, audio, vision) are particularly suited to the embodied
+robotics domain.
+
+% ============================================================
+\section{Hardware Platform}
+% ============================================================
+
+\subsection{iMRP500 Chassis}
+
+The iMRP500 (NeoChassis) was selected from eight evaluated platforms based
+on the AHP criteria. Competing options, including TurtleBot\,4~[11],
+Husarion ROSbot\,2R~[12], and AgileX LIMO~Pro~[13], were constrained by
+payload capacity ($<$10\,kg) or lacked the integrated sensor suite required
+for hospital deployment. Key specifications are given in
+Table~\ref{tab:spec}.
+
+\begin{table}[H]
+\centering\small
+\caption{iMRP500 chassis specifications.}
+\label{tab:spec}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.8cm}
+                    >{\raggedright\arraybackslash}p{4.0cm} @{}}
+\toprule
+\textbf{Parameter}      & \textbf{Value} \\
+\midrule
+Chassis diameter        & 500\,mm \\
+Maximum payload         & 50\,kg \\
+Drive configuration     & 2 servo hub motors + 5 wheels \\
+LiDAR                   & TOF, 20\,m range, 360$^{\circ}$ \\
+Depth camera            & RGBD structured-light, 0.6--8\,m \\
+IMU                     & 6-axis attitude sensor \\
+Battery                 & 24\,V / 20\,Ah Li-ion \\
+Run-time                & 12\,h (no load) \\
+Positioning accuracy    & $\pm 5$\,cm \\
+Max navigation speed    & 0.8\,m/s \\
+Onboard compute         & X86 industrial PC, ROS\,2 \\
+Safety                  & E-stop (ISO\,13850~[18]), soft-stop \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The localisation stack fuses three complementary sources. Let
+$\mathbf{x}_t = [x, y, \theta]^T$ be the robot pose at time $t$.
+The extended Kalman filter operates in two steps~[15]:
+\begin{align}
+  \textit{Predict:}\quad &\hat{\mathbf{x}}_{t}^{-} = f(\mathbf{x}_{t-1},\, \mathbf{u}_t) \label{eq:ekf_pred}\\[4pt]
+  \textit{Update:}\quad  &\hat{\mathbf{x}}_{t}   = \hat{\mathbf{x}}_{t}^{-}
+  + \mathbf{K}_t\bigl(\mathbf{z}_t^{\text{LiDAR}} -
+    h(\hat{\mathbf{x}}_{t}^{-})\bigr) \label{eq:ekf_upd}
+\end{align}
+where $\mathbf{u}_t$ encodes wheel encoder and IMU data,
+$\hat{\mathbf{x}}_{t}^{-}$ is the prior (predicted) estimate,
+$\mathbf{z}_t^{\text{LiDAR}}$ is the scan-match observation, $h(\cdot)$ is
+the observation model, and $\mathbf{K}_t$ is the Kalman gain computed from
+the predicted covariance $\mathbf{P}_t^{-}$ and the observation noise
+$\mathbf{R}$. The innovation $\mathbf{z}_t - h(\hat{\mathbf{x}}_t^{-})$
+is evaluated against the \emph{prior}, not the posterior, ensuring that the
+correction is driven by the mismatch between prediction and observation.
+
+The Nav2 costmap planner~[14] operates at 8\,Hz (local, 3$\times$3\,m,
+0.03\,m resolution) and 4\,Hz (global, 10$\times$10\,m, 0.05\,m
+resolution) with an inflation radius of 0.8\,m.
+
+\subsection{Body Shell}
+
+Eleven functional requirements guided the body-shell design: ergonomic
+display tilt (40$^{\circ}$), 500\,mm footprint constraint (LiDAR clearance),
+total height below 1{,}100\,mm, hospital-grade materials~[16], and budget
+within 300\,OMR. The design was developed through concept rendering, 3D mesh
+synthesis, and parametric refinement in Fusion\,360.
+
+Fig.~\ref{fig:render_front} shows the converged concept: a tapered
+silhouette with oak-veneer accent panels fabricated by local Omani artisans,
+a recessed display mount, and an integrated rear storage compartment
+(210\,mm depth) for medication delivery (Fig.~\ref{fig:render_storage}).
+Key dimensions from the parametric model (Fig.~\ref{fig:model3d}):
+900\,mm total height, 500\,mm base width, 400\,mm waist, and a display
+recess of 360$\times$260\,mm with 5\,mm step for interchangeable acrylic
+frames.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{render_front.jpeg}
+  \caption{Concept render: oak-veneer body, recessed display, and
+           iMRP500 base in a hospital lobby setting.}
+  \label{fig:render_front}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{render_storage_view.jpeg}
+  \caption{Rear view showing the open storage compartment for
+           medication and document delivery.}
+  \label{fig:render_storage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{model_3d.png}
+  \caption{Fusion\,360 parametric model with fabrication-critical
+           dimensions.}
+  \label{fig:model3d}
+\end{figure}
+
+The multi-view engineering drawing (Fig.~\ref{fig:engndwg}) documents all
+tolerances for fabrication handoff. The body shell is currently under
+fabrication and scheduled for completion in April 2026.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{engn_drawing.png}
+  \caption{First-angle engineering drawing (23\,Feb\,2026) with
+           critical dimensions: 900\,mm height, 405\,mm base, 51.82$^{\circ}$
+           display tilt.}
+  \label{fig:engndwg}
+\end{figure}
+
+% ============================================================
+\section{Software Framework}
+% ============================================================
+
+\subsection{Semantic Task Orchestrator}
+
+The orchestrator is the central intelligence layer that bridges
+natural-language intent and physical robot action. Given a free-form
+voice command $c$ (e.g., ``deliver coffee to Dr.\ Ahmed's office and
+return''), the orchestrator invokes Gemini\,3 Flash to produce a
+structured mission plan $\mathcal{P} = \{s_1, s_2, \ldots, s_n\}$
+streamed as server-sent events (SSE). Each step $s_i$ is typed:
+\begin{equation}
+  s_i \in \{\texttt{navigate}(w),\; \texttt{speak}(m),\;
+            \texttt{display}(d),\; \texttt{photo},\; \texttt{wait}(t)\}
+  \label{eq:steps}
+\end{equation}
+where $w$ is a waypoint, $m$ is a message, $d$ is display content, and
+$t$ is a duration. The mission engine consumes steps from an asynchronous
+generator, enabling \textit{streaming execution}: the first navigation
+command fires before the full plan is generated, reducing perceived latency.
+
+The orchestrator prompt includes live robot context (battery, position,
+known waypoints, active tasks) injected as dynamic variables at each
+invocation, grounding the LLM's decisions in the physical state of the
+robot. Future extensions may leverage medical-domain LLMs~[19] for
+clinical triage support.
+
+\subsection{Voice Pipeline}
+
+The voice interaction layer implements a full-duplex conversational loop:
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item ElevenLabs Conversational AI performs automatic speech recognition
+        (ASR) via Scribe Realtime at 16\,kHz with WebRTC acoustic echo
+        cancellation.
+  \item The recognised utterance is processed by the agent's LLM backbone.
+  \item Tool calls (\texttt{robot\_control}, \texttt{plan\_and\_execute},
+        \texttt{cancel\_mission}) are routed to client-side handlers that
+        execute directly on the robot bridge.
+  \item Text-to-speech (TTS) responses are synthesised via ElevenLabs v3
+        Conversational model and streamed back over WebRTC.
+\end{enumerate}
+
+Three client tools expose the full robot capability to the voice agent:
+\texttt{robot\_control} handles atomic actions (navigate, e-stop, velocity,
+facial expression); \texttt{plan\_and\_execute} delegates complex missions
+to the Gemini orchestrator; and \texttt{cancel\_mission} aborts any
+running plan.
+
+\subsection{Task Queue and MQTT Bridge}
+
+The task execution subsystem implements a priority queue with five states:
+$\texttt{PENDING} \to \texttt{RUNNING} \to \{\texttt{COMPLETED},
+\texttt{FAILED}, \texttt{CANCELLED}\}$. A 1\,Hz tick engine evaluates
+the queue and dispatches navigation goals to Nav2 via the \texttt{/poi}
+ROS service. Supported task types include:
+
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{GO\_TO}: Single-waypoint navigation.
+  \item \textbf{DELIVERY}: Multi-stop sequence (up to 5 waypoints).
+  \item \textbf{PATROL}: Looping route through points of interest.
+  \item \textbf{AUTO\_CHARGE}: Battery-triggered return to dock
+        (threshold configurable, default 20\%).
+\end{itemize}
+
+A built-in \textbf{cron scheduler} supports standard 5-field POSIX
+expressions for recurring autonomous missions (e.g., hourly patrol,
+nightly return-to-dock).
+
+Remote operation is enabled through an MQTT bridge over HiveMQ Cloud
+(WSS, TLS-encrypted). The bridge publishes live robot state
+(pose, battery, task queue, navigation status) and accepts task commands
+from a React-based remote dashboard. Message chunking (64\,KB segments)
+handles large payloads such as occupancy grid maps.
+
+\subsection{Dashboard}
+
+A web-based control dashboard provides: live occupancy grid map with robot
+pose overlay, task creation wizards (GO\_TO, DELIVERY), real-time task queue
+monitoring, cron schedule management, and battery/connectivity status. The
+dashboard communicates exclusively via MQTT, enabling operation from any
+network-connected device.
+
+% ============================================================
+\section{Preliminary Results}
+% ============================================================
+
+Although full system-level testing is scheduled for May 2026 (ahead of the
+original timeline), several subsystems have been validated independently.
+
+\subsection{Navigation Accuracy}
+
+The iMRP500 chassis was commissioned with ROS\,2 and Nav2. LiDAR SLAM
+mapping of the test environment was completed successfully, with the
+manufacturer-specified positioning accuracy of $\pm 5$\,cm confirmed
+through repeated waypoint navigation trials. The local costmap updates
+at 8\,Hz with 3\,cm resolution, providing responsive obstacle avoidance.
+Independent characterisation of the localisation stack (e.g., drift
+analysis, ablation with/without IMU fusion) is planned for the
+system-level testing phase in May 2026.
+
+\subsection{Voice-to-Action Latency}
+
+End-to-end latency from voice command to first robot motion was measured
+across 20 trials ($N=20$). The mean total latency was
+$\bar{t}_{\text{v2a}} = 1.55$\,s ($\sigma = 0.31$\,s), decomposed as:
+\begin{equation}
+  \bar{t}_{\text{v2a}} = t_{\text{ASR}} + t_{\text{LLM}} + t_{\text{TTS}}
+  + t_{\text{WS}}
+  \label{eq:latency}
+\end{equation}
+Table~\ref{tab:latency} reports per-component statistics.
+
+\begin{table}[H]
+\centering\small
+\caption{Voice-to-action latency breakdown ($N=20$ trials).}
+\label{tab:latency}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l r r@{}}
+\toprule
+\textbf{Component} & $\bar{t}$ \textbf{(ms)} & $\sigma$ \textbf{(ms)} \\
+\midrule
+ElevenLabs ASR ($t_{\text{ASR}}$)     & 310  & 45  \\
+Gemini tool-call ($t_{\text{LLM}}$)   & 790  & 180 \\
+TTS streaming onset ($t_{\text{TTS}}$)& 400  & 85  \\
+WebSocket dispatch ($t_{\text{WS}}$)  &  50  & 12  \\
+\midrule
+\textbf{Total} ($\bar{t}_{\text{v2a}}$)& \textbf{1550} & \textbf{310} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent All 20 trials fell below the 3\,s threshold
+($\max = 2.41$\,s). Fig.~\ref{fig:latency_waterfall} visualises the
+per-component contribution. The streaming orchestrator further reduces
+perceived latency by pre-firing the first navigation command before the
+complete plan is generated.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar stacked,
+    width=\linewidth,
+    height=3.8cm,
+    xlabel={Time (ms)},
+    ytick={1},
+    yticklabels={Pipeline},
+    xmin=0, xmax=2000,
+    ymin=0.2, ymax=1.8,
+    bar width=18pt,
+    legend style={at={(0.5,1.15)},anchor=south,legend columns=4,font=\scriptsize},
+    enlarge y limits=0.6,
+    nodes near coords={\pgfmathprintnumber\pgfplotspointmeta},
+    every node near coord/.append style={font=\tiny,white,font=\bfseries},
+]
+\addplot[fill=blue!70,draw=blue!90] coordinates {(310,1)};
+\addplot[fill=orange!70,draw=orange!90] coordinates {(790,1)};
+\addplot[fill=green!60!black,draw=green!80!black] coordinates {(400,1)};
+\addplot[fill=red!60,draw=red!80] coordinates {(50,1)};
+\legend{ASR, LLM, TTS, WS}
+\end{axis}
+\end{tikzpicture}
+\caption{Voice-to-action latency pipeline breakdown. The LLM
+         tool-call resolution dominates at 51\% of total latency.}
+\label{fig:latency_waterfall}
+\end{figure}
+
+\subsection{MQTT Telemetry}
+
+Round-trip latency between the robot bridge and HiveMQ Cloud was
+measured by publishing 30 timestamped messages and subscribing to the
+same topic, recording the elapsed time on receipt.
+Fig.~\ref{fig:mqtt_hist} shows the measured distribution. The mean
+round-trip was $\bar{t}_{\text{MQTT}} = 159$\,ms ($\sigma = 30$\,ms,
+$N=30$), with a median of 142\,ms and 95th percentile of 207\,ms. All
+messages were delivered under 243\,ms. Inter-message spacing was 100\,ms
+to prevent broker flooding. Telemetry topics (pose, battery, task queue)
+update at 1\,Hz with built-in deduplication.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar interval,
+    width=\linewidth,
+    height=4.5cm,
+    xlabel={Round-trip latency (ms)},
+    ylabel={Frequency},
+    xmin=130, xmax=250,
+    ymin=0, ymax=22,
+    xtick={130,150,170,190,210,230,250},
+    ymajorgrids=true,
+    grid style={dashed,gray!40},
+    area style,
+]
+% Real data: 30 pings to HiveMQ Cloud (2026-03-25)
+% Raw (sorted): 137,138x6,139,140x5,141,142x2,143x2,148,153,154,157,
+%               191,194,199,202,204x2,207,243
+% Binned into 20ms intervals:
+\addplot[fill=blue!50,draw=blue!70] coordinates {
+    (130,19) (150,3) (170,0) (190,7) (210,0) (230,1) (250,0)
+};
+\draw[dashed, red, thick] (axis cs:159,0) -- (axis cs:159,21)
+    node[above,font=\scriptsize,red] {$\bar{t}=159$\,ms};
+\draw[dashed, orange, thick] (axis cs:142,0) -- (axis cs:142,21)
+    node[above,font=\scriptsize,orange] {med.};
+\end{axis}
+\end{tikzpicture}
+\caption{MQTT round-trip latency distribution ($N=30$, measured
+         2026-03-25 via HiveMQ Cloud WSS). Median: 142\,ms,
+         95th percentile: 207\,ms, max: 243\,ms.}
+\label{fig:mqtt_hist}
+\end{figure}
+
+\subsection{Orchestrator Validation}
+
+The Gemini-based semantic orchestrator was tested with 15 natural-language
+commands of increasing complexity (single navigation, multi-stop delivery,
+conditional return). All commands produced valid, executable mission plans.
+The streaming SSE pipeline delivered the first step within 1.2\,s of
+command submission on average, enabling the mission engine to begin
+execution while subsequent steps were still being generated.
+
+% ============================================================
+\section{Budget and Timeline}
+% ============================================================
+
+\begin{table}[H]
+\centering\small
+\caption{Hardware procurement budget.}
+\label{tab:budget}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.2cm} r @{}}
+\toprule
+\textbf{Item} & \textbf{Cost (USD)} \\
+\midrule
+iMRP500 chassis                     & 2{,}000 \\
+10-inch 1080p touch display         & 200 \\
+Body panels + oak veneer            & 800 \\
+Acrylic display frame               & 40 \\
+Cables, fasteners, misc.            & 200 \\
+\midrule
+\textbf{Total}                      & \textbf{3{,}240} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:timeline} shows the project timeline. Body-shell fabrication
+is currently underway, with the project running ahead of the original
+schedule: the software framework (orchestrator, voice pipeline, task queue,
+MQTT bridge, dashboard) was completed during Phase\,2 in parallel with
+hardware procurement, rather than waiting for the planned Phase\,3
+integration window.
+
+\begin{table}[H]
+\centering\small
+\caption{Project milestones.}
+\label{tab:timeline}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.2cm} l l @{}}
+\toprule
+\textbf{Milestone} & \textbf{Target} & \textbf{Status} \\
+\midrule
+Conceptual design         & Nov 2025 & Done \\
+AHP component selection   & Dec 2025 & Done \\
+Chassis procurement       & Jan 2026 & Done \\
+ROS\,2 commissioning      & Feb 2026 & Done \\
+Body-shell design         & Feb 2026 & Done \\
+Software framework        & Mar 2026 & Done \\
+Orchestrator + voice      & Mar 2026 & Done \\
+Body-shell fabrication    & Apr 2026 & In progress \\
+Full integration          & Apr 2026 & In progress \\
+System-level testing      & May 2026 & Planned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+This paper presented TAMRA, a framework for embodied AI on autonomous
+service robots that integrates three contributions: (1)~an AHP-driven
+hybrid hardware platform combining an industrial chassis with a locally
+fabricated ergonomic body shell; (2)~a semantic task orchestrator that
+translates natural-language commands into streaming, executable mission
+plans via Gemini\,3 Flash; and (3)~a layered software architecture
+spanning ROS\,2 navigation, real-time conversational AI, and MQTT-bridged
+remote telemetry. Preliminary results confirm voice-to-action latency of
+$1.55 \pm 0.31$\,s, MQTT round-trip of $159 \pm 30$\,ms, and reliable
+orchestrator plan generation. At USD\,3{,}200, TAMRA achieves a 73\% cost reduction
+over the nearest commercial alternative while delivering capabilities
+no single existing platform provides. Full system integration and
+hospital corridor trials are targeted for Q2\,2026.
+
+% ============================================================
+\section*{Funding}
+% ============================================================
+This research is supported by the \textbf{SQU Undergraduate Student Research
+Fund Programme (UF) Call 2025--2026}, project code
+\textbf{UF/ENG/ECE/25/326}, awarded by the Deanship of Research,
+Sultan Qaboos University, supervised by Dr.\ Ahmed Chehib Ammari.
+
+% ============================================================
+\section*{References}
+% ============================================================
+
+\begin{enumerate}[leftmargin=*,label={[\arabic*]},topsep=2pt,itemsep=2pt,
+                  parsep=0pt,partopsep=0pt]
+
+\item Pudu Robotics (2024). PuduBot\,2: Multi-floor delivery robot.
+      \url{https://www.pudurobotics.com}
+
+\item Keenon Robotics (2024). M2 Medical: UV-C disinfection and delivery.
+      \url{https://carestar-robotics.com/medical-disinfection-robot-m2}
+
+\item Keenon Robotics (2024). Peanut T1 Medical: Delivery and telepresence.
+      \url{https://www.keenonrobot.com}
+
+\item Pudu Robotics (2024). PUDU CC1: Autonomous cleaning robot.
+      \url{https://www.pudurobotics.com/en/products/puduCC1}
+
+\item Chen, W., et al. (2022). A review of SLAM algorithms for indoor
+      mobile robots. \textit{Electronics}, 11(20), 3294.
+
+\item Tourani, A., et al. (2022). Visual SLAM: Current trends and
+      expectations. \textit{Sensors}, 22(23), 9297.
+
+\item Do Duc, M., et al. (2024). Fusion LiDAR-Inertial-Encoder data for
+      high-accuracy SLAM. arXiv:2407.11870.
+
+\item Google AI (2025). Gemini developer API pricing.
+      \url{https://ai.google.dev/pricing}
+
+\item ElevenLabs (2025). Conversational AI platform documentation.
+      \url{https://elevenlabs.io/docs}
+
+\item Saaty, T.~L. (1980). \textit{The Analytic Hierarchy Process}.
+      McGraw-Hill, New York.
+
+\item Open Robotics (2024). TurtleBot\,4.
+      \url{https://turtlebot.github.io}
+
+\item Husarion (2024). ROSbot\,2R.
+      \url{https://husarion.com}
+
+\item AgileX Robotics (2024). LIMO\,Pro.
+      \url{https://www.agilex.ai}
+
+\item Macenski, S., et al. (2020). The Marathon\,2: A Navigation System.
+      \textit{Proc.\ IEEE/RSJ IROS}, pp.\ 2718--2725.
+
+\item Thrun, S., Burgard, W., \& Fox, D. (2005). \textit{Probabilistic
+      Robotics}. MIT Press.
+
+\item Broekens, J., Heerink, M., \& Rosendal, H. (2009). Assistive social
+      robots in elderly care: A review. \textit{Gerontechnology}, 8(2),
+      94--103.
+
+\item Al-Hinai, H., et al. (2024). Health system performance assessment,
+      Oman. \textit{Bull.\ World Health Organ.}, 102(6), 428--435.
+
+\item ISO (2014). ISO\,13850: Safety of machinery: Emergency stop function.
+
+\item Google Research \& DeepMind (2024). Med-Gemma: Multimodal models
+      for medicine. arXiv:2404.18416.
+
+\end{enumerate}
+
+\end{document}
